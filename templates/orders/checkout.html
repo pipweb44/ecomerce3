@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Checkout - Elegant Fashion{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Checkout Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Contact Information -->
+                        <div class="mb-4">
+                            <h6 class="text-primary mb-3">Contact Information</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.email|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.phone|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Shipping Address -->
+                        <div class="mb-4">
+                            <h6 class="text-primary mb-3">Shipping Address</h6>
+                            <div class="row">
+                                <div class="col-12">
+                                    {{ form.shipping_name|as_crispy_field }}
+                                </div>
+                                <div class="col-12">
+                                    {{ form.shipping_address|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.shipping_city|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.shipping_postal_code|as_crispy_field }}
+                                </div>
+                                <div class="col-12">
+                                    {{ form.shipping_country|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Billing Address -->
+                        <div class="mb-4">
+                            <div class="form-check mb-3">
+                                {{ form.same_as_shipping }}
+                                <label class="form-check-label" for="{{ form.same_as_shipping.id_for_label }}">
+                                    {{ form.same_as_shipping.label }}
+                                </label>
+                            </div>
+                            
+                            <div id="billing-address" style="display: none;">
+                                <h6 class="text-primary mb-3">Billing Address</h6>
+                                <div class="row">
+                                    <div class="col-12">
+                                        {{ form.billing_name|as_crispy_field }}
+                                    </div>
+                                    <div class="col-12">
+                                        {{ form.billing_address|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.billing_city|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.billing_postal_code|as_crispy_field }}
+                                    </div>
+                                    <div class="col-12">
+                                        {{ form.billing_country|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Shipping Method -->
+                        <div class="mb-4">
+                            <h6 class="text-primary mb-3">Shipping Method</h6>
+                            {{ form.shipping_method|as_crispy_field }}
+                        </div>
+                        
+                        <!-- Special Instructions -->
+                        <div class="mb-4">
+                            <h6 class="text-primary mb-3">Special Instructions</h6>
+                            {{ form.notes|as_crispy_field }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-shopping-cart me-2"></i>Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in cart.items.all %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <div>
+                            <h6 class="mb-0">{{ item.product.name }}</h6>
+                            <small class="text-muted">Qty: {{ item.quantity }}</small>
+                        </div>
+                        <span>${{ item.total_price }}</span>
+                    </div>
+                    {% endfor %}
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>${{ cart.total_price }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping:</span>
+                        <span id="shipping-cost">$0.00</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total:</strong>
+                        <strong id="total-cost">${{ cart.total_price }}</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                    <h6>Secure Checkout</h6>
+                    <small class="text-muted">Your payment information is protected with SSL encryption</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sameAsShipping = document.getElementById('{{ form.same_as_shipping.id_for_label }}');
+    const billingAddress = document.getElementById('billing-address');
+    const shippingMethods = document.querySelectorAll('input[name="shipping_method"]');
+    const shippingCost = document.getElementById('shipping-cost');
+    const totalCost = document.getElementById('total-cost');
+    const subtotal = parseFloat('{{ cart.total_price }}');
+    
+    // Toggle billing address visibility
+    if (sameAsShipping) {
+        sameAsShipping.addEventListener('change', function() {
+            if (this.checked) {
+                billingAddress.style.display = 'none';
+            } else {
+                billingAddress.style.display = 'block';
+            }
+        });
+    }
+    
+    // Update shipping cost and total
+    shippingMethods.forEach(function(method) {
+        method.addEventListener('change', function() {
+            const shipping = parseFloat(this.dataset.price || 0);
+            const total = subtotal + shipping;
+            
+            if (shippingCost) {
+                shippingCost.textContent = '$' + shipping.toFixed(2);
+            }
+            if (totalCost) {
+                totalCost.textContent = '$' + total.toFixed(2);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

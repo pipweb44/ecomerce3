@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Products - Elegant Fashion{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        {{ filter.form.name|as_crispy_field }}
+                        {{ filter.form.category|as_crispy_field }}
+                        {{ filter.form.brand|as_crispy_field }}
+                        {{ filter.form.gender|as_crispy_field }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Price Range</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    {{ filter.form.price_min }}
+                                </div>
+                                <div class="col-6">
+                                    {{ filter.form.price_max }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-2">
+                            {{ filter.form.is_featured }}
+                            <label class="form-check-label" for="{{ filter.form.is_featured.id_for_label }}">
+                                Featured Products
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-2">
+                            {{ filter.form.has_discount }}
+                            <label class="form-check-label" for="{{ filter.form.has_discount.id_for_label }}">
+                                On Sale
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            {{ filter.form.in_stock }}
+                            <label class="form-check-label" for="{{ filter.form.in_stock.id_for_label }}">
+                                In Stock
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-search me-2"></i>Apply Filters
+                        </button>
+                        <a href="{% url 'products:list' %}" class="btn btn-outline-secondary w-100">
+                            Clear Filters
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products -->
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>Products</h3>
+                <div class="d-flex align-items-center">
+                    <span class="text-muted me-3">{{ total_products }} products found</span>
+                    <select class="form-select" style="width: auto;" onchange="window.location.href='?ordering=' + this.value">
+                        <option value="">Sort by</option>
+                        <option value="name">Name A-Z</option>
+                        <option value="-name">Name Z-A</option>
+                        <option value="price">Price Low to High</option>
+                        <option value="-price">Price High to Low</option>
+                        <option value="-created_at">Newest First</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                {% for product in products %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card product-card h-100">
+                        {% if product.discount_percentage %}
+                            <div class="discount-badge">-{{ product.discount_percentage }}%</div>
+                        {% endif %}
+                        
+                        {% if product.main_image %}
+                            <img src="{{ product.main_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 300px;">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title">{{ product.name }}</h6>
+                            <p class="card-text text-muted small flex-grow-1">{{ product.short_description|truncatewords:10 }}</p>
+                            
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <div class="price-section">
+                                    <span class="price">${{ product.get_price }}</span>
+                                    {% if product.discount_price %}
+                                        <span class="original-price ms-2">${{ product.price }}</span>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if user.is_authenticated %}
+                                    <button class="btn btn-sm btn-outline-danger wishlist-btn" data-product-id="{{ product.id }}">
+                                        <i class="far fa-heart"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mt-2">
+                                <a href="{% url 'products:detail' product.slug %}" class="btn btn-primary btn-sm w-100">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                    <h4>No products found</h4>
+                    <p class="text-muted">Try adjusting your filters or search terms.</p>
+                    <a href="{% url 'products:list' %}" class="btn btn-primary">
+                        View All Products
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Products pagination" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Previous</a>
+                        </li>
+                    {% endif %}
+                    
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Last</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

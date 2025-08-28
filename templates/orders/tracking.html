@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Tracking - {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-truck me-2"></i>Order Tracking</h5>
+                        <span class="badge bg-primary">{{ order.order_number }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <strong>Order Date:</strong><br>
+                            {{ order.created_at|date:"M d, Y" }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Status:</strong><br>
+                            <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'shipped' %}info{% elif order.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Total Amount:</strong><br>
+                            ${{ order.total_amount }}
+                        </div>
+                        <div class="col-md-3">
+                            {% if tracking.tracking_number %}
+                            <strong>Tracking Number:</strong><br>
+                            {{ tracking.tracking_number }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Progress</span>
+                            <span>{{ progress_percentage }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: {{ progress_percentage }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tracking Steps -->
+                    <div class="tracking-timeline">
+                        {% for step_key, step_display in tracking.TRACKING_STEPS %}
+                        <div class="tracking-step {% if step_key in completed_steps %}completed{% elif step_key == tracking.current_step %}current{% endif %}">
+                            <div class="d-flex align-items-center">
+                                <div class="step-icon me-3">
+                                    {% if step_key in completed_steps %}
+                                        <i class="fas fa-check-circle text-success"></i>
+                                    {% elif step_key == tracking.current_step %}
+                                        <i class="fas fa-clock text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-circle text-muted"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ step_display }}</h6>
+                                    {% for step_key, step_display in tracking.TRACKING_STEPS %}
+                                        {% for completed_step in completed_steps %}
+                                            {% if completed_step.step == step_key %}
+                                                <small class="text-muted">{{ completed_step.timestamp|date:"M d, Y H:i" }}</small>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if tracking.estimated_delivery %}
+                    <div class="alert alert-info mt-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Estimated Delivery:</strong> {{ tracking.estimated_delivery|date:"M d, Y" }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-box me-2"></i>Order Items</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.product.main_image %}
+                                                <img src="{{ item.product.main_image.image.url }}" alt="{{ item.product.name }}" 
+                                                     class="me-3" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ item.product.name }}</h6>
+                                                {% if item.variant %}
+                                                    <small class="text-muted">{{ item.variant }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>${{ item.price }}</td>
+                                    <td>${{ item.total_price }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
