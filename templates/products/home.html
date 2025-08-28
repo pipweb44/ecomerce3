@@ -5,20 +5,116 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="hero-section">
-    <div class="container">
-        <div class="row align-items-center">
+    <div class="hero-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+    </div>
+    
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-100 py-5">
             <div class="col-lg-6">
-                <h1 class="display-4 fw-bold mb-4">Discover Your Style</h1>
-                <p class="lead mb-4">Premium clothing collection that defines elegance and comfort. Find your perfect outfit from our curated selection of fashion-forward pieces.</p>
-                <div class="d-flex gap-3">
-                    <a href="{% url 'products:list' %}" class="btn btn-primary btn-lg">Shop Now</a>
-                    <a href="#featured" class="btn btn-outline-light btn-lg">Explore</a>
+                <div class="hero-content">
+                    <div class="hero-badge mb-4">
+                        <span class="badge-text">✨ New Collection 2024</span>
+                    </div>
+                    
+                    <h1 class="hero-title mb-4">
+                        <span class="title-line">Discover Your</span>
+                        <span class="title-highlight">Unique Style</span>
+                    </h1>
+                    
+                    <p class="hero-description mb-5">
+                        Elevate your wardrobe with our premium clothing collection. 
+                        Each piece is carefully curated to blend comfort, quality, and 
+                        contemporary fashion for the modern individual.
+                    </p>
+                    
+                    <div class="hero-stats mb-5">
+                        <div class="row g-4">
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <div class="stat-number">500+</div>
+                                    <div class="stat-label">Products</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <div class="stat-number">50+</div>
+                                    <div class="stat-label">Brands</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <div class="stat-number">10K+</div>
+                                    <div class="stat-label">Happy Customers</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-buttons">
+                        <a href="{% url 'products:list' %}" class="btn btn-hero-primary">
+                            <span>Shop Collection</span>
+                            <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                        <a href="#featured" class="btn btn-hero-secondary">
+                            <i class="fas fa-play me-2"></i>
+                            <span>Watch Story</span>
+                        </a>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-6 text-center">
-                <div class="hero-image">
-                    <i class="fas fa-tshirt" style="font-size: 15rem; opacity: 0.3;"></i>
+            
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="hero-image-container">
+                        <div class="hero-card hero-card-1">
+                            <div class="card-content">
+                                <i class="fas fa-tshirt fa-3x mb-3"></i>
+                                <h5>Casual Wear</h5>
+                                <p>Comfortable & Stylish</p>
+                            </div>
+                        </div>
+                        
+                        <div class="hero-card hero-card-2">
+                            <div class="card-content">
+                                <i class="fas fa-user-tie fa-3x mb-3"></i>
+                                <h5>Formal Attire</h5>
+                                <p>Professional & Elegant</p>
+                            </div>
+                        </div>
+                        
+                        <div class="hero-card hero-card-3">
+                            <div class="card-content">
+                                <i class="fas fa-gem fa-3x mb-3"></i>
+                                <h5>Accessories</h5>
+                                <p>Complete Your Look</p>
+                            </div>
+                        </div>
+                        
+                        <div class="hero-main-visual">
+                            <div class="visual-circle">
+                                <div class="circle-content">
+                                    <i class="fas fa-shopping-bag fa-4x"></i>
+                                    <div class="pulse-ring"></div>
+                                    <div class="pulse-ring pulse-ring-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </div>
+        </div>
+        
+        <div class="hero-scroll-indicator">
+            <div class="scroll-text">Scroll to explore</div>
+            <div class="scroll-arrow">
+                <i class="fas fa-chevron-down"></i>
             </div>
         </div>
     </div>
